@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
 import { diffShots } from './diff.ts'
@@ -42,8 +43,8 @@ function solid(width: number, height: number, r: number): Buffer {
 }
 
 test('diffShots reports only pixels past channel tolerance', async () => {
-  const oldDir = mkdtempSync('diff-old-')
-  const newDir = mkdtempSync('diff-new-')
+  const oldDir = mkdtempSync(join(tmpdir(), 'diff-old-'))
+  const newDir = mkdtempSync(join(tmpdir(), 'diff-new-'))
   // comparePixels counts a channel as moved only when delta > 24.
   const files: [string, Buffer, Buffer][] = [
     ['identical.png', solid(1, 1, 0), solid(1, 1, 0)],
@@ -73,8 +74,8 @@ test('diffShots reports only pixels past channel tolerance', async () => {
 })
 
 test('diffShots records a corrupt screenshot and still reports a real change', async () => {
-  const oldDir = mkdtempSync('diff-old-')
-  const newDir = mkdtempSync('diff-new-')
+  const oldDir = mkdtempSync(join(tmpdir(), 'diff-old-'))
+  const newDir = mkdtempSync(join(tmpdir(), 'diff-new-'))
   const truncated = solid(10, 10, 0).subarray(0, 20)
   writeFileSync(join(oldDir, 'home.png'), truncated)
   writeFileSync(join(newDir, 'home.png'), truncated)
