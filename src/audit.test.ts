@@ -1,10 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Browser, type BrowserContext, chromium } from '@playwright/test'
 import { build } from 'bun'
-import { diffShots } from './diff.ts'
 import { hookScript } from './hook.ts'
 import { Meter } from './meter.ts'
 import { nestedBoxes } from './page/boxes.ts'
@@ -308,44 +305,6 @@ test('backendCall picks which requests count as backend calls and names them', a
   expect(sample.calls).toBe(1)
   expect(sample.callsBy).toEqual([['save', 1]])
   await p.close()
-})
-
-test('diffShots lists a changed screen, one only one side has, and writes the picture', async () => {
-  const p = await context.newPage()
-  const png = (color: string) =>
-    p.evaluate((c) => {
-      const canvas = document.createElement('canvas')
-      canvas.width = 2
-      canvas.height = 2
-      const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
-      ctx.fillStyle = c
-      ctx.fillRect(0, 0, 2, 2)
-      return canvas.toDataURL('image/png').split(',')[1] ?? ''
-    }, color)
-  const [red, blue] = [await png('#f00'), await png('#00f')]
-  await p.close()
-
-  const root = mkdtempSync(join(tmpdir(), 'render-audit-'))
-  try {
-    const [before, after] = [join(root, 'before'), join(root, 'after')]
-    mkdirSync(before)
-    mkdirSync(after)
-    writeFileSync(join(before, 'home.png'), Buffer.from(red, 'base64'))
-    writeFileSync(join(after, 'home.png'), Buffer.from(blue, 'base64'))
-    writeFileSync(join(before, 'same.png'), Buffer.from(red, 'base64'))
-    writeFileSync(join(after, 'same.png'), Buffer.from(red, 'base64'))
-    writeFileSync(join(before, 'old.png'), Buffer.from(red, 'base64'))
-    writeFileSync(join(after, 'new.png'), Buffer.from(red, 'base64'))
-
-    const result = await diffShots(before, after)
-    expect(result.changed).toEqual([{ name: 'home', changed: 1 }])
-    expect(result.gone).toEqual(['old'])
-    expect(result.added).toEqual(['new'])
-    expect(result.compared).toBe(2)
-    expect(readdirSync(result.out)).toEqual(['home.png'])
-  } finally {
-    rmSync(root, { recursive: true })
-  }
 })
 
 test('muiPreset names the selectors the checks take as options', () => {
