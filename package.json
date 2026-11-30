@@ -33,7 +33,7 @@
   "scripts": {
     "lint": "biome check --error-on-warnings .",
     "typecheck": "tsc -p tsconfig.test.json",
-    "test": "bun test",
+    "test": "bun test --parallel --no-isolate",
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "pack:check": "bun scripts/check-pack.ts"
   },
