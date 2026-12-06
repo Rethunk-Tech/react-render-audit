@@ -7,8 +7,6 @@ options, with `muiPreset` as one ready set.
 ## Gate
 
 `gate` is the command; `.gate.toml` overrides `build` to also run `pack:check` (it reads the `dist` the build writes); lint, typecheck and test come from `package.json` scripts.
-The `build` gate emits `dist` and then checks what `npm pack`
-would upload.
 
 ## Shape
 
