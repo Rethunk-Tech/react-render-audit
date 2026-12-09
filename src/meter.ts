@@ -29,6 +29,8 @@ export interface Sample {
   startedBy: [string, number][]
   /** What changed at each root (changed props, or the position and a preview of each changed state hook), by the re-renders it caused. */
   why: [string, number][]
+  /** Why each component re-rendered on its own account (its changed props or state hooks, else context or parent), by count, most first. */
+  own: [string, number][]
   mutations: number
   longTasks: number
   longMs: number
@@ -55,6 +57,7 @@ interface PageCounts {
   names: Record<string, number>
   roots: Record<string, number>
   why: Record<string, number>
+  own: Record<string, number>
   mutations: number
   longTasks: number
   longMs: number
@@ -208,6 +211,10 @@ export class Meter {
       why: Object.entries(c.why)
         .sort((a, b) => b[1] - a[1])
         .slice(0, this.top),
+      own: Object.entries(c.own)
+        .filter(([n]) => !this.libraryNames?.test(n.slice(0, n.indexOf(': '))))
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, this.top),
       mutations: c.mutations,
       longTasks: c.longTasks,
       longMs: Math.round(c.longMs),
@@ -255,5 +262,6 @@ export function perTen(s: Sample, watchedMs: number): Sample {
     top: s.top.map(([n, v]) => [n, scale(v)]),
     startedBy: s.startedBy.map(([n, v]) => [n, scale(v)]),
     why: s.why.map(([n, v]) => [n, scale(v)]),
+    own: s.own.map(([n, v]) => [n, scale(v)]),
   }
 }

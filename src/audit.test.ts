@@ -280,6 +280,10 @@ test('the hook counts a click as an update of the component that started it, and
   expect(sample.startedBy).toEqual([['Counter', sample.updates]])
   expect(sample.top.map(([name]) => name)).toContain('Label')
   expect(sample.why[0]?.[0]).toContain('hook 0')
+  // Each component's own reason: a changed prop, or a parent that re-rendered it with equal props.
+  expect(sample.own.map(([w]) => w)).toEqual(
+    expect.arrayContaining(['Label: prop count', 'Static: context or parent']),
+  )
   await p.close()
 })
 
@@ -327,6 +331,7 @@ test('Meter with muiPreset.libraryNames keeps app names that share an unanchored
         names: { Listing: 9, Counter: 2 },
         roots: {},
         why: {},
+        own: {},
         mutations: 0,
         longTasks: 0,
         longMs: 0,

@@ -6,6 +6,10 @@ Notable changes to `react-render-audit`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Sample.own`: why each component re-rendered on its own account (its changed props or state hooks, else `context or parent`), so a cascade's members can be told apart from its root.
+
 ## [0.5.1] - 2026-11-23
 
 ### Fixed

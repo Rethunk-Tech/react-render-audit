@@ -5,6 +5,10 @@ function Label({ count }: { count: number }) {
   return createElement('span', { className: 'label' }, `count ${count}`)
 }
 
+function Static() {
+  return createElement('i', null, 'static')
+}
+
 function Counter() {
   const [count, setCount] = useState(0)
   return createElement(
@@ -16,6 +20,7 @@ function Counter() {
       'inc',
     ),
     createElement(Label, { count }),
+    createElement(Static),
   )
 }
 

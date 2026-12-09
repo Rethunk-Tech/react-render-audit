@@ -22,7 +22,7 @@ export function hookScript({
     throw new Error(`quietIntervalsFromMs must be finite, got ${String(quietFromMs)}`)
   }
   return `(() => {
-  const st = { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }
+  const st = { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }
   // What started the cascades of the commit being walked, so the last commit of an action can be named.
   let current = []
   const IGNORE = ${JSON.stringify(ignore)}
@@ -63,8 +63,12 @@ export function hookScript({
         here = null
         if (worked && a) {
           const n = nameOf(f)
+          // own: why this component re-rendered, whoever started the cascade; "context or parent" under a parent
+          // that re-rendered with equal props says a memo would have stopped it there.
+          const own = noteWhy(f, a, n)
+          st.own[own] = (st.own[own] || 0) + 1
           if (root === null) {
-            here = noteWhy(f, a, n)
+            here = own
             current.push(here)
           } else {
             here = root
@@ -119,11 +123,11 @@ export function hookScript({
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchMutations)
   else watchMutations()
   window[${JSON.stringify(global)}] = {
-    reset() { Object.assign(st, { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }) },
+    reset() { Object.assign(st, { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }) },
     // settledMs: from the reset to the last commit, the wall time until the screen stopped changing.
     // stillMs: how long since the last commit, or since the reset when none came after it.
     stillMs() { return performance.now() - Math.max(st.last, st.t0) },
-    read() { return { ...st, lastWhy: [...st.lastWhy], settledMs: st.last > 0 ? st.last - st.t0 : 0, names: { ...st.names }, roots: { ...st.roots }, why: { ...st.why } } },
+    read() { return { ...st, lastWhy: [...st.lastWhy], settledMs: st.last > 0 ? st.last - st.t0 : 0, names: { ...st.names }, roots: { ...st.roots }, why: { ...st.why }, own: { ...st.own } } },
   }
 })()`
 }
