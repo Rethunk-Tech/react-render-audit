@@ -5,6 +5,8 @@ export interface HookOptions {
   ignoreCommitsOf?: readonly string[]
   /** Periodic timers at or above this many ms run a no-op, so a poll landing in a measured window is not counted. */
   quietIntervalsFromMs?: number
+  /** Library building blocks (such as `muiPreset.libraryNames`): `cost` charges their re-renders to the app component above them. */
+  libraryNames?: RegExp
 }
 
 export const DEFAULT_GLOBAL = '__renderAudit'
@@ -17,11 +19,13 @@ export function hookScript({
   global = DEFAULT_GLOBAL,
   ignoreCommitsOf: ignore = [],
   quietIntervalsFromMs: quietFromMs = QUIET_INTERVAL_MS,
+  libraryNames,
 }: HookOptions = {}): string {
   if (!Number.isFinite(quietFromMs)) {
     throw new Error(`quietIntervalsFromMs must be finite, got ${String(quietFromMs)}`)
   }
   return `(() => {
+const LIBRARY = ${libraryNames ? libraryNames.toString() : 'null'}
   const st = { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, cost: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }
   // What started the cascades of the commit being walked, so the last commit of an action can be named.
   let current = []
@@ -68,7 +72,7 @@ export function hookScript({
           // that re-rendered with equal props says a memo would have stopped it there.
           const own = noteWhy(f, a, n)
           st.own[own] = (st.own[own] || 0) + 1
-          if (!own.endsWith(': context or parent') || !site) sub = own
+          if (!site || (!own.endsWith(': context or parent') && !LIBRARY?.test(n))) sub = own
           st.cost[sub] = (st.cost[sub] || 0) + 1
           if (root === null) {
             here = own

@@ -288,6 +288,22 @@ test('the hook counts a click as an update of the component that started it, and
   expect(sample.cost.find(([w]) => w.startsWith('Counter: hook 0'))?.[1]).toBeGreaterThanOrEqual(2)
   expect(sample.cost).toContainEqual(['Label: prop count', 1])
   await p.close()
+
+  // With Label named a library component, its re-render is charged to Counter too: every re-render lands on one site.
+  const lib = await context.newPage()
+  await lib.addInitScript({ content: hookScript({ global: 'counts', libraryNames: /^Label$/ }) })
+  await lib.goto('about:blank')
+  await lib.setContent('<div id="root"></div>')
+  await lib.addScriptTag({ content: bundle ?? '' })
+  await lib.waitForSelector('.label')
+  const libMeter = new Meter(lib, await context.newCDPSession(lib), { global: 'counts' })
+  await libMeter.reset()
+  await lib.click('.inc')
+  await libMeter.untilStill(100, 3000)
+  const charged = await libMeter.read()
+  expect(charged.cost).toHaveLength(1)
+  expect(charged.cost[0]?.[1]).toBe(charged.updates)
+  await lib.close()
 })
 
 test('backendCall picks which requests count as backend calls and names them', async () => {

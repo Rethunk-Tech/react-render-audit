@@ -31,7 +31,7 @@ export interface Sample {
   why: [string, number][]
   /** Why each component re-rendered on its own account (its changed props or state hooks, else context or parent), by count, most first. */
   own: [string, number][]
-  /** Re-renders charged to the nearest component that re-rendered on its own account, its "context or parent" descendants included (library ones too): what one fix at that site would save, most first. */
+  /** Re-renders charged to the nearest component that re-rendered on its own account, its "context or parent" descendants included, and with hookScript's libraryNames every library component under it too: what one fix at that site would save, most first. */
   cost: [string, number][]
   mutations: number
   longTasks: number
