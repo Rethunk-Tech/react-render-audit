@@ -6,6 +6,12 @@ Notable changes to `react-render-audit`. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-09
+
+### Fixed
+
+- The release workflow grants its gate the `actions: write` the CI job asks for, so a tag publishes again; 0.6.0 was tagged but never reached npm.
+
 ## [0.6.0] - 2026-12-09
 
 ### Added
@@ -89,7 +95,8 @@ Notable changes to `react-render-audit`. The format follows
 - `webkitWalk`: the layout checks in WebKitGTK.
 - `muiPreset`: selectors and names for MUI apps.
 
-[Unreleased]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.4.0...v0.5.0
