@@ -22,7 +22,7 @@ export function hookScript({
     throw new Error(`quietIntervalsFromMs must be finite, got ${String(quietFromMs)}`)
   }
   return `(() => {
-  const st = { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }
+  const st = { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, cost: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }
   // What started the cascades of the commit being walked, so the last commit of an action can be named.
   let current = []
   const IGNORE = ${JSON.stringify(ignore)}
@@ -53,12 +53,13 @@ export function hookScript({
   // root: why the cascade of updates started, at the component it started at (one whose nearest component above did
   // not render), which every update in the cascade is counted against; null while walking components React did not
   // touch.
-  const walk = (f, root) => {
+  const walk = (f, root, site) => {
     for (; f; f = f.sibling) {
       const a = f.alternate
       const component = COMPONENT.has(f.tag)
       const worked = component ? (f.flags & 1) !== 0 : root !== null
       let here = root
+      let sub = site
       if (component) {
         here = null
         if (worked && a) {
@@ -67,6 +68,8 @@ export function hookScript({
           // that re-rendered with equal props says a memo would have stopped it there.
           const own = noteWhy(f, a, n)
           st.own[own] = (st.own[own] || 0) + 1
+          if (!own.endsWith(': context or parent') || !site) sub = own
+          st.cost[sub] = (st.cost[sub] || 0) + 1
           if (root === null) {
             here = own
             current.push(here)
@@ -83,7 +86,7 @@ export function hookScript({
           here = root
         }
       }
-      if (f.child && (!a || a.child !== f.child)) walk(f.child, here)
+      if (f.child && (!a || a.child !== f.child)) walk(f.child, here, here === null ? null : sub)
     }
   }
   // A periodic timer of quietIntervalsFromMs or more (a state poll, a minute clock) would fire inside a
@@ -100,7 +103,7 @@ export function hookScript({
       st.commits++
       const now = performance.now()
       current = []
-      try { walk(root.current.child, null) } catch {}
+      try { walk(root.current.child, null, null) } catch {}
       if (!(current.length > 0 && current.every((w) => IGNORE.some((n) => w.startsWith(n + ': '))))) {
         st.last = now
         st.lastWhy = current.slice(0, 3)
@@ -123,11 +126,11 @@ export function hookScript({
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchMutations)
   else watchMutations()
   window[${JSON.stringify(global)}] = {
-    reset() { Object.assign(st, { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }) },
+    reset() { Object.assign(st, { commits: 0, mounts: 0, updates: 0, names: {}, roots: {}, why: {}, own: {}, cost: {}, mutations: 0, longTasks: 0, longMs: 0, t0: performance.now(), last: 0, lastWhy: [] }) },
     // settledMs: from the reset to the last commit, the wall time until the screen stopped changing.
     // stillMs: how long since the last commit, or since the reset when none came after it.
     stillMs() { return performance.now() - Math.max(st.last, st.t0) },
-    read() { return { ...st, lastWhy: [...st.lastWhy], settledMs: st.last > 0 ? st.last - st.t0 : 0, names: { ...st.names }, roots: { ...st.roots }, why: { ...st.why }, own: { ...st.own } } },
+    read() { return { ...st, lastWhy: [...st.lastWhy], settledMs: st.last > 0 ? st.last - st.t0 : 0, names: { ...st.names }, roots: { ...st.roots }, why: { ...st.why }, own: { ...st.own }, cost: { ...st.cost } } },
   }
 })()`
 }

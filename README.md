@@ -29,7 +29,7 @@ A worked example and the contracts: [HUMANS.md](HUMANS.md).
 
 ## Features
 
-- `hookScript` and `Meter` report commits per component, why each cascade started and why each component re-rendered, mutations, long tasks and backend calls.
+- `hookScript` and `Meter` report commits per component, why each cascade started and why each component re-rendered, what fixing each re-render site would save, mutations, long tasks and backend calls.
 - `layoutBreaks` finds a control squeezed to nothing, text covered by another element and a page wider than its window.
   A positioned `<aside>` laid over content is taken as a side panel meant to cover it, and a menu or dialog kept
   mounted while hidden is not taken as the open layer.

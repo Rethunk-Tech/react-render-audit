@@ -31,6 +31,8 @@ export interface Sample {
   why: [string, number][]
   /** Why each component re-rendered on its own account (its changed props or state hooks, else context or parent), by count, most first. */
   own: [string, number][]
+  /** Re-renders charged to the nearest component that re-rendered on its own account, its "context or parent" descendants included (library ones too): what one fix at that site would save, most first. */
+  cost: [string, number][]
   mutations: number
   longTasks: number
   longMs: number
@@ -58,6 +60,7 @@ interface PageCounts {
   roots: Record<string, number>
   why: Record<string, number>
   own: Record<string, number>
+  cost: Record<string, number>
   mutations: number
   longTasks: number
   longMs: number
@@ -215,6 +218,9 @@ export class Meter {
         .filter(([n]) => !this.libraryNames?.test(n.slice(0, n.indexOf(': '))))
         .sort((a, b) => b[1] - a[1])
         .slice(0, this.top),
+      cost: Object.entries(c.cost)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, this.top),
       mutations: c.mutations,
       longTasks: c.longTasks,
       longMs: Math.round(c.longMs),
@@ -263,5 +269,6 @@ export function perTen(s: Sample, watchedMs: number): Sample {
     startedBy: s.startedBy.map(([n, v]) => [n, scale(v)]),
     why: s.why.map(([n, v]) => [n, scale(v)]),
     own: s.own.map(([n, v]) => [n, scale(v)]),
+    cost: s.cost.map(([n, v]) => [n, scale(v)]),
   }
 }

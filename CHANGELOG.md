@@ -6,6 +6,10 @@ Notable changes to `react-render-audit`. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `Sample.cost`: re-renders charged to the nearest component that re-rendered on its own account, with every "context or parent" descendant under it (library components too), so the site whose fix saves the most comes first.
+
 ## [0.6.1] - 2026-12-09
 
 ### Fixed
