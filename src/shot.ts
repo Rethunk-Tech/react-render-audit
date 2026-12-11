@@ -94,26 +94,7 @@ const stemOf = (input: string, url: boolean) => {
   return parse(input).name || 'page'
 }
 
-const tail = (text: string): string =>
-  text
-    .trim()
-    .split('\n')
-    .slice(-STDERR_LINES)
-    .join('\n')
-
-const procDied = (browser: { process?: () => { exitCode: number | null; signalCode: NodeJS.Signals | null } | null }): string => {
-  const p = browser.process?.()
-  if (!p) {
-    return ''
-  }
-  if (p.signalCode) {
-    return `signal ${p.signalCode}`
-  }
-  if (p.exitCode !== null && p.exitCode !== 0) {
-    return `exit ${p.exitCode}`
-  }
-  return ''
-}
+const tail = (text: string): string => text.trim().split('\n').slice(-STDERR_LINES).join('\n')
 
 /** Renders a page headless at each size; throws a ShotError when the input is missing or a size fails to render. */
 export async function renderShots(opts: ShotOptions): Promise<ShotResult[]> {
@@ -151,7 +132,8 @@ export async function renderShots(opts: ShotOptions): Promise<ShotResult[]> {
         await page.close()
       } catch (e) {
         const elapsed = Date.now() - t
-        const died = procDied(browser)
+        // Playwright's launched Browser exposes no process handle, only whether it is still connected.
+        const died = browser.isConnected() ? '' : 'browser exited'
         const why = tail(e instanceof Error ? e.message : String(e))
         failed.push(
           `${w}x${h}: ${[died, `${phase} expired after ${elapsed}ms`, why].filter(Boolean).join('; ')}`,
