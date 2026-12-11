@@ -3,6 +3,7 @@ import { mkdirSync, statSync } from 'node:fs'
 import { dirname, join, parse, resolve } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
+import { chromium } from '@playwright/test'
 
 /** A failure with the exit code the command should end with: 2 for bad input, 1 for a failed render or compare. */
 export class ShotError extends Error {
@@ -23,7 +24,7 @@ export interface ShotOptions {
   input: string
   /** Where the PNGs go; default is the cwd for a URL, else a `shots` folder beside the file. */
   outDir?: string
-  /** Chromium's virtual-time budget in ms, default 3000. */
+  /** Hang guard per navigation, load and screenshot, in ms. Default 90s. */
   wait?: number
   /** Default 1680x1000 and 360x740. */
   sizes?: Size[]
@@ -40,11 +41,11 @@ const DEFAULT_SIZES: Size[] = [
   { w: 1680, h: 1000 },
   { w: 360, h: 740 },
 ]
-const DEFAULT_WAIT = 3000
-const RENDER_TIMEOUT_S = 40
+const DEFAULT_HANG_MS = 90_000
 const BAD_INPUT = 2
 const SIZE = /^(\d+)x(\d+)$/
 const URL_SCHEME = /^(https?:|file:)/i
+const STDERR_LINES = 20
 
 export const isFile = (p: string): boolean => {
   try {
@@ -93,46 +94,79 @@ const stemOf = (input: string, url: boolean) => {
   return parse(input).name || 'page'
 }
 
+const tail = (text: string): string =>
+  text
+    .trim()
+    .split('\n')
+    .slice(-STDERR_LINES)
+    .join('\n')
+
+const procDied = (browser: { process?: () => { exitCode: number | null; signalCode: NodeJS.Signals | null } | null }): string => {
+  const p = browser.process?.()
+  if (!p) {
+    return ''
+  }
+  if (p.signalCode) {
+    return `signal ${p.signalCode}`
+  }
+  if (p.exitCode !== null && p.exitCode !== 0) {
+    return `exit ${p.exitCode}`
+  }
+  return ''
+}
+
 /** Renders a page headless at each size; throws a ShotError when the input is missing or a size fails to render. */
-export function renderShots(opts: ShotOptions): ShotResult[] {
+export async function renderShots(opts: ShotOptions): Promise<ShotResult[]> {
   const url = isUrl(opts.input)
   const abs = url ? opts.input : resolve(opts.input)
   if (!(url || isFile(abs))) {
     throw new ShotError(1, `missing file: ${abs}`)
   }
-  const page = url ? abs : pathToFileURL(abs).href
+  const pageUrl = url ? abs : pathToFileURL(abs).href
   const outDir = opts.outDir ?? (url ? process.cwd() : join(dirname(abs), 'shots'))
   const stem = stemOf(abs, url)
   mkdirSync(outDir, { recursive: true })
   const bin = opts.chromium ?? chromiumBin()
-  const wait = opts.wait ?? DEFAULT_WAIT
+  const hang = opts.wait ?? DEFAULT_HANG_MS
 
   const done: ShotResult[] = []
   const failed: string[] = []
-  for (const { w, h } of opts.sizes ?? DEFAULT_SIZES) {
-    const path = join(outDir, `${stem}-${w}x${h}.png`)
-    // wait is chromium's virtual-time-budget; the timeout is wall clock
-    const r = spawnSync(
-      'timeout',
-      [
-        String(RENDER_TIMEOUT_S),
-        bin,
-        '--headless=new',
-        '--disable-gpu',
-        '--hide-scrollbars',
-        `--window-size=${w},${h}`,
-        `--virtual-time-budget=${wait}`,
-        `--screenshot=${path}`,
-        page,
-      ],
-      { stdio: 'pipe' },
-    )
-    const bytes = isFile(path) ? statSync(path).size : 0
-    if (r.status !== 0 || bytes === 0) {
-      failed.push(`${w}x${h}`)
-      continue
+  const browser = await chromium.launch({ executablePath: bin })
+  try {
+    for (const { w, h } of opts.sizes ?? DEFAULT_SIZES) {
+      const path = join(outDir, `${stem}-${w}x${h}.png`)
+      let phase: 'navigation' | 'load' | 'screenshot' = 'navigation'
+      let t = Date.now()
+      try {
+        const page = await browser.newPage({ viewport: { width: w, height: h } })
+        phase = 'navigation'
+        t = Date.now()
+        await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: hang })
+        phase = 'load'
+        t = Date.now()
+        await page.waitForLoadState('load', { timeout: hang })
+        phase = 'screenshot'
+        t = Date.now()
+        await page.screenshot({ path, timeout: hang })
+        await page.close()
+      } catch (e) {
+        const elapsed = Date.now() - t
+        const died = procDied(browser)
+        const why = tail(e instanceof Error ? e.message : String(e))
+        failed.push(
+          `${w}x${h}: ${[died, `${phase} expired after ${elapsed}ms`, why].filter(Boolean).join('; ')}`,
+        )
+        continue
+      }
+      const bytes = isFile(path) ? statSync(path).size : 0
+      if (bytes === 0) {
+        failed.push(`${w}x${h}: empty screenshot after load`)
+        continue
+      }
+      done.push({ path, w, h, bytes })
     }
-    done.push({ path, w, h, bytes })
+  } finally {
+    await browser.close()
   }
   if (failed.length > 0) {
     throw new ShotError(1, `render failed: ${failed.join(', ')}`)

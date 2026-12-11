@@ -25,7 +25,7 @@ try {
   if (wait !== undefined && !(Number.isInteger(wait) && wait >= 0)) {
     throw new ShotError(2, `bad --wait ${values.wait}`)
   }
-  for (const s of renderShots({
+  for (const s of await renderShots({
     input,
     outDir: values.out,
     wait,

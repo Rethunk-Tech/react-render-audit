@@ -47,6 +47,15 @@ test.skipIf(!hasChromium)('renders a tiny HTML file at two sizes', () => {
   expect(identify(b)).toEqual({ w: 320, h: 240 })
 })
 
+test.skipIf(!hasChromium)('a dead URL names the wait and the cause, not only the size', () => {
+  const r = shot('http://127.0.0.1:1/', '--size', '200x150', '--out', dir, '--wait', '3000')
+  expect(r.exitCode).toBe(1)
+  expect(r.stderr).toContain('200x150')
+  expect(r.stderr.trim()).not.toBe('render failed: 200x150')
+  expect(r.stderr).toMatch(/navigation|load|screenshot/u)
+  expect(r.stderr).toMatch(/expired after \d+ms|ERR_|refused|Timeout/u)
+})
+
 test('exits 1 when the path is missing', () => {
   const missing = join(dir, 'nope.html')
   const r = shot(missing, '--out', dir)

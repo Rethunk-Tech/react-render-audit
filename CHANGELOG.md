@@ -6,6 +6,10 @@ Notable changes to `react-render-audit`. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `render-shot` waits on navigation, load and screenshot (90s hang guard) and names the wait, elapsed ms, Chromium exit or signal, and the error tail when a size fails, instead of only `render failed: WxH`.
+
 ## [0.6.2] - 2026-12-09
 
 ### Added
