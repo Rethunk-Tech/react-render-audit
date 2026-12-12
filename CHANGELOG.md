@@ -6,8 +6,11 @@ Notable changes to `react-render-audit`. The format follows
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-12
+
 ### Fixed
 
+- `Meter.untilStill` reads both ends of each dwell from the page's clock, so a page whose `Date` is shifted behind the runner's no longer waits out the 30 s grace on every poll.
 - `render-shot` waits on navigation, load and screenshot (90s hang guard) and names the wait, elapsed ms, Chromium exit or signal, and the error tail when a size fails, instead of only `render failed: WxH`.
 
 ## [0.6.2] - 2026-12-09
@@ -106,7 +109,8 @@ Notable changes to `react-render-audit`. The format follows
 - `webkitWalk`: the layout checks in WebKitGTK.
 - `muiPreset`: selectors and names for MUI apps.
 
-[Unreleased]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Rethunk-Tech/react-render-audit/compare/v0.5.1...v0.6.0
