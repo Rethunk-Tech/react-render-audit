@@ -370,3 +370,17 @@ test('Meter with muiPreset.libraryNames keeps app names that share an unanchored
   ])
   await p.close()
 })
+
+test('untilStill waits on the page clock when the page shifts Date behind the runner', async () => {
+  const p = await page('<body></body>')
+  await p.evaluate(() => {
+    const real = Date.now
+    Date.now = () => real() - 3_600_000
+  })
+  const meter = new Meter(p, await context.newCDPSession(p))
+  // No hook on the page, so it never reads as still: the wait must end at maxMs, not hang in a dwell.
+  const start = Date.now()
+  await meter.untilStill(150, 500)
+  expect(Date.now() - start).toBeLessThan(4000)
+  await p.close()
+})

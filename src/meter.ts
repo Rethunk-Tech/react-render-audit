@@ -13,9 +13,11 @@ const DWELL_GRACE_MS = 30_000
 // Holds for ms on the page's own clock, polled in the page so a hung renderer fails the wait instead of passing it. For
 // dwells that wait on the absence of an event, where no state change exists to wait for.
 async function dwell(page: Page, ms: number) {
+  // Both ends on the page's clock: a fixture may shift the page's Date away from the runner's.
+  const t0 = await page.evaluate(() => Date.now())
   await page.waitForFunction(
-    ([t0, span]) => Date.now() - (t0 ?? 0) >= (span ?? 0),
-    [Date.now(), ms],
+    ([start, span]) => Date.now() - (start ?? 0) >= (span ?? 0),
+    [t0, ms],
     { polling: DWELL_POLL_MS, timeout: ms + DWELL_GRACE_MS },
   )
 }
