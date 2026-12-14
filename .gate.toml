@@ -1,3 +1,5 @@
+inert = ["AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "HUMANS.md", "SECURITY.md", ".github/pull_request_template.md"]
+
 # No-op in CI: setup-bun's run-audit already runs audit-bun on the runner. Locally this is
 # the same auditor, which fails only on advisories whose fix has shipped.
 [gates.vuln]
