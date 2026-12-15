@@ -6,6 +6,10 @@ Notable changes to `react-render-audit`. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Node lockfiles, manifests and CI pins updated; no change to the library or CLI.
+
 ## [0.6.3] - 2026-12-12
 
 ### Fixed
