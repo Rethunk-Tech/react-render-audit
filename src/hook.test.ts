@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 import * as fc from 'fast-check'
 import { DEFAULT_GLOBAL, hookScript } from './hook.ts'
 
-test('hookScript does not throw on arbitrary options', () => {
-  fc.assert(
+test('hookScript does not throw on arbitrary options', async () => {
+  await fc.assert(
     fc.property(
       fc.record(
         {
@@ -20,8 +20,8 @@ test('hookScript does not throw on arbitrary options', () => {
   )
 })
 
-test('hookScript embeds JSON-encoded options', () => {
-  fc.assert(
+test('hookScript embeds JSON-encoded options', async () => {
+  await fc.assert(
     fc.property(
       fc.string(),
       fc.array(fc.string()),
@@ -38,8 +38,8 @@ test('hookScript embeds JSON-encoded options', () => {
   )
 })
 
-test('hookScript is idempotent for the same options', () => {
-  fc.assert(
+test('hookScript is idempotent for the same options', async () => {
+  await fc.assert(
     fc.property(
       fc.record(
         {
