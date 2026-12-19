@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-export interface LayoutBreak {
+export type LayoutBreak = {
   kind: 'collapsed' | 'covered' | 'overflow'
   where: string
   text: string

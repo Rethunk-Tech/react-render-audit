@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { isFile, ShotError, type Size } from './shot.ts'
 
-export interface ShotCompareOptions {
+export type ShotCompareOptions = {
   render: string
   mock: string
   /** Where `shotdiff-worst.png` goes; default is the render's folder. */
@@ -17,7 +17,7 @@ export interface ShotCompareOptions {
   magick?: string
 }
 
-export interface ShotCompare {
+export type ShotCompare = {
   identical: boolean
   /** The lines to print: sizes, percent differing, regions, then the crop's path. */
   lines: string[]
@@ -32,7 +32,7 @@ const NUMBER = /\d+/g
 const COMPONENT = /^\s*\d+:\s+(\d+)x(\d+)\+(\d+)\+(\d+)\s+[0-9.eE+-]+,[0-9.eE+-]+\s+(\d+)\s+(.+)$/
 const SPACES = /\s+/
 
-interface Region {
+type Region = {
   x: number
   y: number
   w: number

@@ -6,7 +6,7 @@ import { comparePixels } from './page/pixels.ts'
 // A channel that moves less than this is antialiasing or a colour rounding, not a change.
 const CHANNEL_TOLERANCE = 24
 
-export interface ShotDiff {
+export type ShotDiff = {
   /** Screens whose pixels differ, most changed first; `changed` is the changed share of pixels, 0 to 1. */
   changed: { name: string; changed: number }[]
   /** Screens only the old folder has. */

@@ -22,7 +22,7 @@ async function dwell(page: Page, ms: number) {
   )
 }
 
-export interface Sample {
+export type Sample = {
   commits: number
   mounts: number
   updates: number
@@ -54,7 +54,7 @@ export interface Sample {
   lastWhy: string[]
 }
 
-interface PageCounts {
+type PageCounts = {
   commits: number
   mounts: number
   updates: number
@@ -72,7 +72,7 @@ interface PageCounts {
 
 type Metrics = Partial<Record<string, number>>
 
-export interface MeterOptions {
+export type MeterOptions = {
   /** Names the backend method a request calls, or null when the request is not a backend call. */
   backendCall?: (request: Request) => string | null
   /** How many rows each ranked list keeps. */

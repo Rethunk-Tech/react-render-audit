@@ -1,4 +1,4 @@
-export interface HookOptions {
+export type HookOptions = {
   /** The window property the counters are read from. */
   global?: string
   /** Components whose commits alone do not count as the page changing, such as an animation's own. */

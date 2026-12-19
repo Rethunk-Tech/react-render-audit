@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { collapsed, covered, layoutBreaks, overflow } from './layout.ts'
 
 type Css = Record<string, string>
-interface Rect {
+type Rect = {
   x: number
   y: number
   width: number
@@ -13,7 +13,7 @@ interface Rect {
   readonly bottom: number
 }
 type NodeLike = El | Txt
-interface El {
+type El = {
   nodeType: 1
   tagName: string
   parentElement: El | null
@@ -36,7 +36,7 @@ interface El {
   querySelectorAll: (sel: string) => El[]
   add: (...nodes: NodeLike[]) => El
 }
-interface Txt {
+type Txt = {
   nodeType: 3
   parentElement: El | null
   textContent: string | null

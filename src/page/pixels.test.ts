@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, test } from 'bun:test'
 import { comparePixels } from './pixels.ts'
 
-interface Img {
+type Img = {
   width: number
   height: number
   data: ArrayLike<number | undefined>

@@ -18,7 +18,7 @@ const CALL_MS = 30_000
 const ERROR_PREVIEW_CHARS = 300
 
 /** A step clicks the element of that role whose accessible name matches, in the page. */
-export interface Step {
+export type Step = {
   role: 'tab' | 'button' | 'menuitem'
   name: string
   /** Searches only inside this container, for a name another control shares. */
@@ -28,13 +28,13 @@ export interface Step {
 }
 /** The screens in an order where each is reached from the one before by clicking, so the app loads once. `from` is what
  * leads back to a screen's starting point after a reload, when a step finds nothing to click. */
-export interface Screen {
+export type Screen = {
   name: string
   steps: Step[]
   from?: Step[]
 }
 
-export interface Walk {
+export type Walk = {
   /** The page the walk loads first. */
   url: string
   screens: Screen[]
@@ -154,7 +154,7 @@ const QUIET_MS = 300
 const check = (fn: () => unknown) => `return (${fn.toString()})()`
 
 /** One WebDriver session: the driver's address and the session's id. */
-interface Session {
+type Session = {
   base: string
   id: string
 }

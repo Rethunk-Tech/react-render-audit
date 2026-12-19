@@ -14,12 +14,12 @@ export class ShotError extends Error {
   }
 }
 
-export interface Size {
+export type Size = {
   w: number
   h: number
 }
 
-export interface ShotOptions {
+export type ShotOptions = {
   /** A file path or an http(s)/file URL. */
   input: string
   /** Where the PNGs go; default is the cwd for a URL, else a `shots` folder beside the file. */

@@ -2,14 +2,14 @@ import type { Page } from '@playwright/test'
 
 /** A stack whose rows sit unevenly apart, or a card whose content is inset more on one side than the other. Distances
  * are between what paints (text, fills, edges, pictures), so padding hidden in a wrapper still counts. */
-export interface UnevenSpace {
+export type UnevenSpace = {
   kind: 'gaps' | 'inset'
   where: string
   sizes: number[]
   text: string
 }
 
-export interface GapOptions {
+export type GapOptions = {
   /** Elements whose insides are not measured (controls that pad themselves). */
   skip?: string
   /** Class names starting with this are named in `where`; the app's own components, usually. */

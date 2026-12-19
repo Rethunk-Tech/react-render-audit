@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test'
 
 /** A boxed element (an edge or a fill with rounded corners) that sits inside another one on the screen. */
-export interface NestedBox {
+export type NestedBox = {
   inner: string
   outer: string
   text: string
 }
 
-export interface BoxOptions {
+export type BoxOptions = {
   /** Selector for surfaces content sits on (dialog or menu papers), which never count as the outer box. */
   surfaces?: string
   /** Elements, and their insides, that are not judged (buttons and inputs draw their own box). */

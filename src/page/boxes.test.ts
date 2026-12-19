@@ -14,7 +14,7 @@ afterEach(() => {
   globalThis.getComputedStyle = prevGetComputedStyle
 })
 
-interface Style {
+type Style = {
   borderTopLeftRadius: string
   backgroundColor: string
   getPropertyValue: (prop: string) => string
@@ -45,7 +45,7 @@ const boxedEdge = style({
 })
 const notBoxed = style()
 
-interface Node {
+type Node = {
   tagName: string
   classList: string[]
   parentElement: Node | null
