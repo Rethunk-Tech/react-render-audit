@@ -4,6 +4,7 @@
   // Type-checks the tests and scripts the emitting program leaves out; canon governs tsconfig.json alone.
   "compilerOptions": {
     "noEmit": true,
+    "tsBuildInfoFile": "./tsconfig.test.tsbuildinfo",
     "rootDir": "."
   },
   "include": ["src", "test", "scripts"],

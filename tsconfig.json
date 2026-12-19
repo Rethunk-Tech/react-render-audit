@@ -46,13 +46,13 @@
     "allowJs": false,
 
     // canon ts-context-library-typescript-00002: a library emits its declarations, with maps,
-    // and supersedes the base's noEmit, allowImportingTsExtensions and incremental.
+    // and supersedes the base's noEmit and allowImportingTsExtensions, and keeps the base's incremental.
     "declaration": true,
     "declarationMap": true,
     "noEmit": false,
     "allowImportingTsExtensions": false,
     "rewriteRelativeImportExtensions": true,
-    "incremental": false,
+    "incremental": true,
 
     // The package's own: the declaration maps point at ../src, which the package publishes.
     "outDir": "dist",
