@@ -1,4 +1,4 @@
-reconciled = "canon v0.1.0-poc"
+reconciled = "canon v0.1.0"
 
 [deviations]
 "ts-biomejs-biome-00006 performance/useTopLevelRegex src/page/layout.ts" = "covered() is serialized into the browser, so its regexes cannot be module constants"
