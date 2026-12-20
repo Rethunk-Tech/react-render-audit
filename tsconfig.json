@@ -45,7 +45,7 @@
     // canon ts-typescript-00013
     "allowJs": false,
 
-    // canon ts-context-library-typescript-00002: a library emits its declarations, with maps,
+    // canon ts-context-library-typescript-00001: a library emits its declarations, with maps,
     // and supersedes the base's noEmit and allowImportingTsExtensions, and keeps the base's incremental.
     "declaration": true,
     "declarationMap": true,

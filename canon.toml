@@ -1,5 +1,5 @@
 reconciled = "canon v0.1.0-poc"
 
 [deviations]
-"ts-biome-00006 performance/useTopLevelRegex src/page/layout.ts" = "covered() is serialized into the browser, so its regexes cannot be module constants"
-"ts-biome-00006 suspicious/noConsole src/cli-*.ts" = "command entry points that print their result"
+"ts-biomejs-biome-00006 performance/useTopLevelRegex src/page/layout.ts" = "covered() is serialized into the browser, so its regexes cannot be module constants"
+"ts-biomejs-biome-00006 suspicious/noConsole src/cli-*.ts" = "command entry points that print their result"
