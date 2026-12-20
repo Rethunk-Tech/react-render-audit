@@ -7,7 +7,7 @@
       "devDependencies": {
         "@biomejs/biome": "^2.6.11",
         "@playwright/test": "^1.66.1",
-        "@rethunk/canon": "^0.1.0",
+        "@rethunk/canon": "^0.2.0",
         "@types/bun": "^1.5.0",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
@@ -48,7 +48,7 @@
 
     "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 
-    "@rethunk/canon": ["@rethunk/canon@0.1.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-OlKq0xwrNUvFooMY/zDAS/MCt4QippTGdD3ZZrNXdSWv6IAsPrU5GM6IKYqGYd4bHGjhfBYSwu4g9kWs2OoHQA=="],
+    "@rethunk/canon": ["@rethunk/canon@0.2.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-RrjINlUWJddxctnZ5GXxIJTTTv4UrVslAtmPtJRMgyB5PHPFpKCBefgZd00T2ijhUEpDE7S/Q0VLAi/9qZWhzQ=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
