@@ -4,7 +4,29 @@ name: CI
 # tag cannot publish what the gate has not passed.
 on:
   pull_request:
+    paths-ignore:
+      [
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "HUMANS.md",
+        "SECURITY.md",
+        ".github/pull_request_template.md",
+        "docs/**.md",
+      ]
   push:
+    paths-ignore:
+      [
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "HUMANS.md",
+        "SECURITY.md",
+        ".github/pull_request_template.md",
+        "docs/**.md",
+      ]
     branches: [main]
   workflow_call:
 
